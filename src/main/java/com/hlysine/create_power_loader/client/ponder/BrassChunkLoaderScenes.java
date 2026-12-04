@@ -1,19 +1,19 @@
-package com.hlysine.create_power_loader.ponder;
+package com.hlysine.create_power_loader.client.ponder;
 
 import com.hlysine.create_power_loader.content.AbstractChunkLoaderBlockEntity;
 import com.hlysine.create_power_loader.content.brasschunkloader.BrassChunkLoaderBlockEntity;
-import com.simibubi.create.content.contraptions.actors.trainControls.ControlsBlock;
-import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
-import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import net.createmod.catnip.math.Pointing;
-import net.createmod.ponder.api.PonderPalette;
-import net.createmod.ponder.api.element.*;
-import net.createmod.ponder.api.scene.SceneBuilder;
-import net.createmod.ponder.api.scene.SceneBuildingUtil;
-import net.createmod.ponder.api.scene.Selection;
+import com.zurrtum.create.content.contraptions.actors.trainControls.ControlsBlock;
+import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
+import com.zurrtum.create.client.foundation.ponder.CreateSceneBuilder;
+import com.zurrtum.create.catnip.math.Pointing;
+import com.zurrtum.create.client.ponder.api.PonderPalette;
+import com.zurrtum.create.client.ponder.api.element.*;
+import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
+import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
+import com.zurrtum.create.client.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.vehicle.Minecart;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -170,7 +170,7 @@ public class BrassChunkLoaderScenes {
         scene.idle(100);
 
         scene.world().showSection(util.select().fromTo(2, 1, 0, 0, 4, 5), Direction.DOWN);
-        ElementLink<MinecartElement> cart = scene.special().createCart(util.vector().topOf(1, 0, 3), 0, Minecart::new);
+        ElementLink<MinecartElement> cart = scene.special().createCart(util.vector().topOf(1, 0, 3), 0, EntityType.MINECART::create);
 
         scene.idle(20);
 

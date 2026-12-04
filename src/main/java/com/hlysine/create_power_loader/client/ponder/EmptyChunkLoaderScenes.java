@@ -1,13 +1,15 @@
-package com.hlysine.create_power_loader.ponder;
+package com.hlysine.create_power_loader.client.ponder;
 
 import com.hlysine.create_power_loader.CPLBlocks;
-import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import net.createmod.catnip.math.Pointing;
-import net.createmod.ponder.api.scene.SceneBuilder;
-import net.createmod.ponder.api.scene.SceneBuildingUtil;
+import com.zurrtum.create.client.foundation.ponder.CreateSceneBuilder;
+import com.zurrtum.create.catnip.math.Pointing;
+import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
+import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,7 +27,7 @@ public class EmptyChunkLoaderScenes {
         BlockPos center = util.grid().at(5, 1, 5);
 
         scene.world().createEntity(w -> {
-            Ghast ghastEntity = EntityType.GHAST.create(w);
+            Ghast ghastEntity = EntityType.GHAST.create(w, EntitySpawnReason.LOAD);
             Vec3 v = util.vector().topOf(center);
             ghastEntity.setPosRaw(v.x, v.y, v.z);
             ghastEntity.setYRot(ghastEntity.yRotO = 180);
@@ -35,7 +37,7 @@ public class EmptyChunkLoaderScenes {
         scene.idle(20);
         scene.overlay()
                 .showControls(util.vector().centerOf(center.above(4)), Pointing.DOWN, 40).rightClick()
-                .withItem(CPLBlocks.EMPTY_ANDESITE_CHUNK_LOADER.asStack());
+                .withItem(new ItemStack(CPLBlocks.EMPTY_ANDESITE_CHUNK_LOADER_ITEM));
         scene.idle(10);
         scene.overlay().showText(70)
                 .text("Right-click a Ghast with an empty chunk loader to capture it")
@@ -45,7 +47,7 @@ public class EmptyChunkLoaderScenes {
         scene.idle(40);
         scene.overlay()
                 .showControls(util.vector().centerOf(center.above(4)), Pointing.DOWN, 40).rightClick()
-                .withItem(CPLBlocks.EMPTY_BRASS_CHUNK_LOADER.asStack());
+                .withItem(new ItemStack(CPLBlocks.EMPTY_BRASS_CHUNK_LOADER_ITEM));
         scene.idle(50);
 
         scene.world().modifyEntities(Ghast.class, Entity::discard);

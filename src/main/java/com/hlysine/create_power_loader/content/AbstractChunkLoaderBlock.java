@@ -1,14 +1,13 @@
 package com.hlysine.create_power_loader.content;
 
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
-import com.simibubi.create.content.trains.station.StationBlockEntity;
-import net.createmod.catnip.data.Iterate;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.content.kinetics.base.DirectionalKineticBlock;
+import com.zurrtum.create.content.trains.station.StationBlockEntity;
+import com.zurrtum.create.catnip.data.Iterate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -18,7 +17,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.redstone.Orientation;
 
 public abstract class AbstractChunkLoaderBlock extends DirectionalKineticBlock {
     public static final BooleanProperty ATTACHED = BlockStateProperties.ATTACHED;
@@ -36,10 +39,10 @@ public abstract class AbstractChunkLoaderBlock extends DirectionalKineticBlock {
         super.createBlockStateDefinition(pBuilder.add(ATTACHED));
     }
 
-    protected boolean shouldAttach(LevelAccessor level, BlockPos pos, BlockState state) {
+    protected boolean shouldAttach(LevelReader level, BlockPos pos, BlockState state) {
         return level
                 .getBlockState(pos.relative(state.getValue(FACING).getOpposite()))
-                .is(AllBlocks.TRACK_STATION.get());
+                .is(AllBlocks.TRACK_STATION);
     }
 
     @Nullable
@@ -49,7 +52,7 @@ public abstract class AbstractChunkLoaderBlock extends DirectionalKineticBlock {
         if (state == null) return null;
 
         for (Direction direction : Iterate.directions) {
-            if (context.getLevel().getBlockState(context.getClickedPos().relative(direction)).is(AllBlocks.TRACK_STATION.get())) {
+            if (context.getLevel().getBlockState(context.getClickedPos().relative(direction)).is(AllBlocks.TRACK_STATION)) {
                 state = state.setValue(FACING, direction.getOpposite());
                 break;
             }
@@ -61,7 +64,7 @@ public abstract class AbstractChunkLoaderBlock extends DirectionalKineticBlock {
         return state;
     }
 
-    private void updateBEStation(LevelAccessor level, BlockPos pos, BlockState state) {
+    private void updateBEStation(LevelReader level, BlockPos pos, BlockState state) {
         BlockEntity be = level.getBlockEntity(pos);
         if (!(be instanceof AbstractChunkLoaderBlockEntity clbe)) return;
         if (!state.getValue(ATTACHED)) {
@@ -73,15 +76,14 @@ public abstract class AbstractChunkLoaderBlock extends DirectionalKineticBlock {
         clbe.updateAttachedStation(sbe);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public void neighborChanged(@NotNull BlockState state,
-                                @NotNull Level level,
-                                @NotNull BlockPos pos,
-                                @NotNull Block block,
-                                @NotNull BlockPos fromPos,
-                                boolean isMoving) {
-        if (level.isClientSide)
+    protected void neighborChanged(@NotNull BlockState state,
+                                   @NotNull Level level,
+                                   @NotNull BlockPos pos,
+                                   @NotNull Block block,
+                                   @Nullable Orientation orientation,
+                                   boolean isMoving) {
+        if (level.isClientSide())
             return;
         boolean attached = state.getValue(ATTACHED);
         boolean shouldAttach = shouldAttach(level, pos, state);
@@ -92,15 +94,16 @@ public abstract class AbstractChunkLoaderBlock extends DirectionalKineticBlock {
         updateBEStation(level, pos, newState);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public @NotNull BlockState updateShape(@NotNull BlockState pState,
-                                           @NotNull Direction pDirection,
-                                           @NotNull BlockState pNeighborState,
-                                           @NotNull LevelAccessor pLevel,
-                                           @NotNull BlockPos pCurrentPos,
-                                           @NotNull BlockPos pNeighborPos) {
-        BlockState state = super.updateShape(pState, pDirection, pNeighborState, pLevel, pCurrentPos, pNeighborPos);
+    protected @NotNull BlockState updateShape(@NotNull BlockState pState,
+                                              @NotNull LevelReader pLevel,
+                                              @NotNull ScheduledTickAccess ticks,
+                                              @NotNull BlockPos pCurrentPos,
+                                              @NotNull Direction pDirection,
+                                              @NotNull BlockPos pNeighborPos,
+                                              @NotNull BlockState pNeighborState,
+                                              @NotNull RandomSource random) {
+        BlockState state = super.updateShape(pState, pLevel, ticks, pCurrentPos, pDirection, pNeighborPos, pNeighborState, random);
         BlockState newState = state.setValue(ATTACHED, shouldAttach(pLevel, pCurrentPos, state));
         updateBEStation(pLevel, pCurrentPos, newState);
         return newState;
@@ -121,15 +124,13 @@ public abstract class AbstractChunkLoaderBlock extends DirectionalKineticBlock {
         return SpeedLevel.MEDIUM;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public boolean hasAnalogOutputSignal(@NotNull BlockState pState) {
+    protected boolean hasAnalogOutputSignal(@NotNull BlockState pState) {
         return true;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public int getAnalogOutputSignal(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos) {
+    protected int getAnalogOutputSignal(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull Direction direction) {
         BlockEntity be = pLevel.getBlockEntity(pPos);
         if (be instanceof AbstractChunkLoaderBlockEntity chunkLoader) {
             boolean attached = pState.getValue(ATTACHED);

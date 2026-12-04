@@ -3,7 +3,7 @@ package com.hlysine.create_power_loader.content.andesitechunkloader;
 import com.hlysine.create_power_loader.CPLBlockEntityTypes;
 import com.hlysine.create_power_loader.content.AbstractChunkLoaderBlock;
 import com.hlysine.create_power_loader.content.LoaderType;
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class AndesiteChunkLoaderBlock extends AbstractChunkLoaderBlock implements IBE<AndesiteChunkLoaderBlockEntity> {
@@ -18,6 +18,6 @@ public class AndesiteChunkLoaderBlock extends AbstractChunkLoaderBlock implement
 
     @Override
     public BlockEntityType<? extends AndesiteChunkLoaderBlockEntity> getBlockEntityType() {
-        return CPLBlockEntityTypes.ANDESITE_CHUNK_LOADER.get();
+        return CPLBlockEntityTypes.ANDESITE_CHUNK_LOADER;
     }
 }

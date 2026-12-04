@@ -2,15 +2,12 @@ package com.hlysine.create_power_loader.content;
 
 import com.hlysine.create_power_loader.config.CPLConfigs;
 import com.mojang.logging.LogUtils;
-import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
-import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
-import com.simibubi.create.content.trains.entity.CarriageContraption;
-import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
-import net.createmod.catnip.data.Pair;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
+import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
+import com.zurrtum.create.content.trains.entity.CarriageContraption;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import org.jetbrains.annotations.NotNull;
@@ -22,10 +19,15 @@ import java.util.Set;
 
 import static com.hlysine.create_power_loader.content.ChunkLoadManager.*;
 
-public class ChunkLoaderMovementBehaviour implements MovementBehaviour {
+public class ChunkLoaderMovementBehaviour extends MovementBehaviour {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public final LoaderType type;
+
+    /**
+     * PORT-NOTE(26.1 Fabric): contraption rendering moved to the client ({@code client.ChunkLoaderMovementRender},
+     * attached as {@link #attachRender}).
+     */
 
     public ChunkLoaderMovementBehaviour(LoaderType type) {
         this.type = type;
@@ -33,7 +35,7 @@ public class ChunkLoaderMovementBehaviour implements MovementBehaviour {
 
     @Override
     public void startMoving(MovementContext context) {
-        if (context.world.isClientSide || !(context.world instanceof ServerLevel))
+        if (context.world.isClientSide() || !(context.world instanceof ServerLevel))
             return;
         if (context.contraption.entity == null)
             return;
@@ -54,12 +56,12 @@ public class ChunkLoaderMovementBehaviour implements MovementBehaviour {
 
     @Override
     public void visitNewPosition(MovementContext context, BlockPos pos) {
-        if (context.world.isClientSide || !(context.world instanceof ServerLevel serverLevel))
+        if (context.world.isClientSide() || !(context.world instanceof ServerLevel serverLevel))
             return;
         if (context.contraption.entity == null)
             return;
 
-        ResourceLocation dimension = serverLevel.dimension().location();
+        Identifier dimension = serverLevel.dimension().identifier();
         BlockPos entityBlockPos = context.contraption.entity.blockPosition();
         ChunkPos entityChunkPos = context.contraption.entity.chunkPosition();
         Object tempState = context.temporaryData;
@@ -71,7 +73,7 @@ public class ChunkLoaderMovementBehaviour implements MovementBehaviour {
 
         SavedState savedState = (SavedState) tempState;
 
-        if (dimension.equals(savedState.dimension) && savedState.blockPos != null && entityChunkPos.equals(new ChunkPos(savedState.blockPos)))
+        if (dimension.equals(savedState.dimension) && savedState.blockPos != null && entityChunkPos.equals(ChunkPos.containing(savedState.blockPos)))
             return;
 
         savedState.dimension = dimension;
@@ -93,12 +95,12 @@ public class ChunkLoaderMovementBehaviour implements MovementBehaviour {
 
     @Override
     public void tick(MovementContext context) {
-        if (context.world.isClientSide || !(context.world instanceof ServerLevel serverLevel))
+        if (context.world.isClientSide() || !(context.world instanceof ServerLevel serverLevel))
             return;
         if (context.contraption.entity == null)
             return;
 
-        ResourceLocation dimension = context.world.dimension().location();
+        Identifier dimension = context.world.dimension().identifier();
         BlockPos entityBlockPos = context.contraption.entity.blockPosition();
         Object tempState = context.temporaryData;
 
@@ -123,7 +125,7 @@ public class ChunkLoaderMovementBehaviour implements MovementBehaviour {
                 LOGGER.debug("CPL: Entity {} starts moving at chunk {}:{}, loaded {} chunks",
                         context.contraption.entity,
                         dimension,
-                        new ChunkPos(entityBlockPos),
+                        ChunkPos.containing(entityBlockPos),
                         savedState.forcedChunks.size()
                 );
             } else
@@ -135,7 +137,7 @@ public class ChunkLoaderMovementBehaviour implements MovementBehaviour {
 
     @Override
     public void stopMoving(MovementContext context) {
-        if (context.world.isClientSide || !(context.world instanceof ServerLevel))
+        if (context.world.isClientSide() || !(context.world instanceof ServerLevel))
             return;
         if (context.contraption.entity == null)
             return;
@@ -149,7 +151,7 @@ public class ChunkLoaderMovementBehaviour implements MovementBehaviour {
             LOGGER.debug("CPL: Entity {} stops moving in {}:{}, unloaded {} chunks",
                     context.contraption.entity,
                     savedState.dimension,
-                    savedState.blockPos == null ? null : new ChunkPos(savedState.blockPos),
+                    savedState.blockPos == null ? null : ChunkPos.containing(savedState.blockPos),
                     savedState.forcedChunks.size()
             );
         unforceAllChunks(context.world.getServer(), context.contraption.entity.getUUID(), savedState.forcedChunks);
@@ -161,11 +163,6 @@ public class ChunkLoaderMovementBehaviour implements MovementBehaviour {
         savedState.removeFromManager();
 
         context.temporaryData = null;
-    }
-
-    @Override
-    public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld, ContraptionMatrices matrices, MultiBufferSource buffer) {
-        ContraptionRenderer.renderInContraption(context, renderWorld, matrices, buffer, type);
     }
 
     @Override
@@ -184,14 +181,14 @@ public class ChunkLoaderMovementBehaviour implements MovementBehaviour {
     public static class SavedState implements ChunkLoader {
         private final LoaderType loaderType;
         @Nullable
-        public ResourceLocation dimension;
+        public Identifier dimension;
         @Nullable
         public BlockPos blockPos;
         public final boolean isTrain;
         public Set<LoadedChunkPos> forcedChunks;
         public boolean registered = false;
 
-        public SavedState(LoaderType type, @Nullable ResourceLocation dimension, @Nullable BlockPos blockPos, boolean isTrain, Set<LoadedChunkPos> forcedChunks) {
+        public SavedState(LoaderType type, @Nullable Identifier dimension, @Nullable BlockPos blockPos, boolean isTrain, Set<LoadedChunkPos> forcedChunks) {
             loaderType = type;
             this.dimension = dimension;
             this.blockPos = blockPos;
@@ -222,7 +219,7 @@ public class ChunkLoaderMovementBehaviour implements MovementBehaviour {
         }
 
         @Override
-        public @Nullable Pair<ResourceLocation, BlockPos> getLocation() {
+        public @Nullable Pair<Identifier, BlockPos> getLocation() {
             if (dimension == null || blockPos == null) return null;
             return Pair.of(dimension, blockPos);
         }

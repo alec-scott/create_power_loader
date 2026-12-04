@@ -1,10 +1,8 @@
 {
   "required": true,
   "package": "com.hlysine.create_power_loader.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "minVersion": "0.8",
-  "refmap": "create_power_loader.refmap.json",
-  "plugin": "com.hlysine.create_power_loader.mixin.MixinPlugin",
   "mixins": [
     "GlobalRailwayManagerMixin",
     "GlobalStationMixin",

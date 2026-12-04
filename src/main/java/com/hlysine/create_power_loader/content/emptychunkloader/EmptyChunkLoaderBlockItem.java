@@ -2,9 +2,7 @@ package com.hlysine.create_power_loader.content.emptychunkloader;
 
 import com.hlysine.create_power_loader.CPLBlocks;
 import com.hlysine.create_power_loader.CPLTags.AllEntityTags;
-import com.tterrag.registrate.util.entry.BlockEntry;
-import net.createmod.catnip.math.VecHelper;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
@@ -19,26 +17,24 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.function.Supplier;
 
 
-@MethodsReturnNonnullByDefault
-@ParametersAreNonnullByDefault
 public class EmptyChunkLoaderBlockItem extends BlockItem {
 
-    public final BlockEntry<? extends Block> reward;
+    public final Supplier<? extends Block> reward;
 
-    private EmptyChunkLoaderBlockItem(Block block, Properties properties, BlockEntry<? extends Block> reward) {
+    private EmptyChunkLoaderBlockItem(Block block, Properties properties, Supplier<? extends Block> reward) {
         super(block, properties);
         this.reward = reward;
     }
 
     public static EmptyChunkLoaderBlockItem createAndesite(Block block, Properties properties) {
-        return new EmptyChunkLoaderBlockItem(block, properties, CPLBlocks.ANDESITE_CHUNK_LOADER);
+        return new EmptyChunkLoaderBlockItem(block, properties, () -> CPLBlocks.ANDESITE_CHUNK_LOADER);
     }
 
     public static EmptyChunkLoaderBlockItem createBrass(Block block, Properties properties) {
-        return new EmptyChunkLoaderBlockItem(block, properties, CPLBlocks.BRASS_CHUNK_LOADER);
+        return new EmptyChunkLoaderBlockItem(block, properties, () -> CPLBlocks.BRASS_CHUNK_LOADER);
     }
 
     @Override
@@ -49,7 +45,7 @@ public class EmptyChunkLoaderBlockItem extends BlockItem {
 
         Level world = player.level();
         spawnCaptureEffects(world, entity.position());
-        if (world.isClientSide)
+        if (world.isClientSide())
             return InteractionResult.FAIL;
 
         giveChunkLoaderTo(player, heldItem, hand);
@@ -58,7 +54,7 @@ public class EmptyChunkLoaderBlockItem extends BlockItem {
     }
 
     protected void giveChunkLoaderTo(Player player, ItemStack heldItem, InteractionHand hand) {
-        ItemStack filled = reward.asStack();
+        ItemStack filled = new ItemStack(reward.get());
         if (!player.isCreative())
             heldItem.shrink(1);
         if (heldItem.isEmpty()) {
@@ -70,9 +66,9 @@ public class EmptyChunkLoaderBlockItem extends BlockItem {
     }
 
     private void spawnCaptureEffects(Level world, Vec3 vec) {
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             for (int i = 0; i < 80; i++) {
-                Vec3 position = VecHelper.offsetRandomly(vec, world.random, 1.5f);
+                Vec3 position = VecHelper.offsetRandomly(vec, world.getRandom(), 1.5f);
                 Vec3 motion = position.subtract(vec).scale(1.5f);
                 world.addParticle(ParticleTypes.PORTAL, position.x, position.y, position.z, motion.x, motion.y, motion.z);
             }

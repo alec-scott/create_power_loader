@@ -1,0 +1,68 @@
+com.simibubi.create.AllBlocks	com.zurrtum.create.AllBlocks	path
+com.simibubi.create.AllPartialModels	com.zurrtum.create.client.AllPartialModels	path
+com.simibubi.create.AllTags		unresolved
+com.simibubi.create.Create	com.zurrtum.create.Create	path
+com.simibubi.create.api.behaviour.movement.MovementBehaviour	com.zurrtum.create.api.behaviour.movement.MovementBehaviour	path
+com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour	com.zurrtum.create.api.behaviour.movement.MovementBehaviour.movementBehaviour	path
+com.simibubi.create.api.stress.BlockStressValues	com.zurrtum.create.api.stress.BlockStressValues	path
+com.simibubi.create.compat.jei.ConversionRecipe		unresolved
+com.simibubi.create.compat.jei.category.MysteriousItemConversionCategory	com.zurrtum.create.client.compat.jei.category.MysteriousItemConversionCategory	path
+com.simibubi.create.content.contraptions.Contraption	com.zurrtum.create.content.contraptions.Contraption	path
+com.simibubi.create.content.contraptions.actors.trainControls.ControlsBlock	com.zurrtum.create.content.contraptions.actors.trainControls.ControlsBlock	path
+com.simibubi.create.content.contraptions.behaviour.MovementContext	com.zurrtum.create.content.contraptions.behaviour.MovementContext	path
+com.simibubi.create.content.contraptions.render.ContraptionMatrices		unresolved
+com.simibubi.create.content.kinetics.base.DirectionalKineticBlock	com.zurrtum.create.content.kinetics.base.DirectionalKineticBlock	path
+com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING	com.zurrtum.create.content.kinetics.base.DirectionalKineticBlock.FACING	path
+com.simibubi.create.content.kinetics.base.IRotate	com.zurrtum.create.content.kinetics.base.IRotate	path
+com.simibubi.create.content.kinetics.base.KineticBlockEntity	com.zurrtum.create.content.kinetics.base.KineticBlockEntity	path
+com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer	com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer	path
+com.simibubi.create.content.processing.burner.BlazeBurnerBlock	com.zurrtum.create.content.processing.burner.BlazeBurnerBlock	path
+com.simibubi.create.content.trains.GlobalRailwayManager	com.zurrtum.create.content.trains.GlobalRailwayManager	path
+com.simibubi.create.content.trains.entity.Carriage	com.zurrtum.create.content.trains.entity.Carriage	path
+com.simibubi.create.content.trains.entity.CarriageContraption	com.zurrtum.create.content.trains.entity.CarriageContraption	path
+com.simibubi.create.content.trains.entity.CarriageContraptionEntity	com.zurrtum.create.content.trains.entity.CarriageContraptionEntity	path
+com.simibubi.create.content.trains.entity.Train	com.zurrtum.create.content.trains.entity.Train	path
+com.simibubi.create.content.trains.entity.TravellingPoint	com.zurrtum.create.content.trains.entity.TravellingPoint	path
+com.simibubi.create.content.trains.graph.DimensionPalette	com.zurrtum.create.content.trains.graph.DimensionPalette	path
+com.simibubi.create.content.trains.graph.TrackGraph	com.zurrtum.create.content.trains.graph.TrackGraph	path
+com.simibubi.create.content.trains.signal.TrackEdgePoint	com.zurrtum.create.content.trains.signal.TrackEdgePoint	path
+com.simibubi.create.content.trains.station.GlobalStation	com.zurrtum.create.content.trains.station.GlobalStation	path
+com.simibubi.create.content.trains.station.StationBlockEntity	com.zurrtum.create.content.trains.station.StationBlockEntity	path
+com.simibubi.create.foundation.block.IBE	com.zurrtum.create.foundation.block.IBE	path
+com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour	com.zurrtum.create.api.behaviour.BlockEntityBehaviour	moved
+com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform	com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform	path
+com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions	com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions	path
+com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour	com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour	path
+com.simibubi.create.foundation.data.BlockStateGen		unresolved
+com.simibubi.create.foundation.data.CreateRegistrate		unresolved
+com.simibubi.create.foundation.data.ModelGen.customItemModel		unresolved
+com.simibubi.create.foundation.data.TagGen.axeOrPickaxe		unresolved
+com.simibubi.create.foundation.gui.AllIcons	com.zurrtum.create.client.foundation.gui.AllIcons	path
+com.simibubi.create.foundation.item.ItemDescription	com.zurrtum.create.client.foundation.item.ItemDescription	path
+com.simibubi.create.foundation.item.KineticStats	com.zurrtum.create.client.foundation.item.KineticStats	path
+com.simibubi.create.foundation.item.TooltipModifier	com.zurrtum.create.client.foundation.item.TooltipModifier	path
+com.simibubi.create.foundation.ponder.CreateSceneBuilder	com.zurrtum.create.client.foundation.ponder.CreateSceneBuilder	path
+com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld	com.zurrtum.create.client.foundation.virtualWorld.VirtualRenderWorld	path
+com.simibubi.create.infrastructure.ponder.AllCreatePonderTags	com.zurrtum.create.client.infrastructure.ponder.AllCreatePonderTags	path
+dev.engine_room.flywheel.lib.model.baked.PartialModel	com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel	path
+net.createmod.catnip.animation.AnimationTickHolder	com.zurrtum.create.client.catnip.animation.AnimationTickHolder	path
+net.createmod.catnip.config.ConfigBase	com.zurrtum.create.catnip.config.ConfigBase	path
+net.createmod.catnip.data.Iterate	com.zurrtum.create.catnip.data.Iterate	path
+net.createmod.catnip.data.Pair	com.zurrtum.create.catnip.data.Pair	path
+net.createmod.catnip.gui.element.DelegatedStencilElement	com.zurrtum.create.client.catnip.gui.element.DelegatedStencilElement	path
+net.createmod.catnip.lang.FontHelper	com.zurrtum.create.client.catnip.lang.FontHelper	path
+net.createmod.catnip.lang.Lang	com.zurrtum.create.client.catnip.lang.Lang	path
+net.createmod.catnip.math.Pointing	com.zurrtum.create.catnip.math.Pointing	path
+net.createmod.catnip.math.VecHelper	com.zurrtum.create.catnip.math.VecHelper	path
+net.createmod.catnip.nbt.NBTHelper	com.zurrtum.create.catnip.nbt.NBTHelper	path
+net.createmod.catnip.render.CachedBuffers	com.zurrtum.create.client.catnip.render.CachedBuffers	path
+net.createmod.catnip.render.SuperByteBuffer	com.zurrtum.create.client.catnip.render.SuperByteBuffer	path
+net.createmod.catnip.theme.Color	com.zurrtum.create.catnip.theme.Color	path
+net.createmod.ponder.api.PonderPalette	com.zurrtum.create.client.ponder.api.PonderPalette	path
+net.createmod.ponder.api.element		unresolved
+net.createmod.ponder.api.level.PonderLevel	com.zurrtum.create.client.ponder.api.level.PonderLevel	path
+net.createmod.ponder.api.registration		unresolved
+net.createmod.ponder.api.scene.SceneBuilder	com.zurrtum.create.client.ponder.api.scene.SceneBuilder	path
+net.createmod.ponder.api.scene.SceneBuildingUtil	com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil	path
+net.createmod.ponder.api.scene.Selection	com.zurrtum.create.client.ponder.api.scene.Selection	path
+net.createmod.ponder.foundation.PonderIndex	com.zurrtum.create.client.ponder.foundation.PonderIndex	path

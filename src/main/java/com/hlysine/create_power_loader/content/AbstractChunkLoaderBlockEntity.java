@@ -4,17 +4,16 @@ import com.hlysine.create_power_loader.compat.SableCompat;
 import com.hlysine.create_power_loader.config.CPLConfigs;
 import com.hlysine.create_power_loader.content.trains.CPLGlobalStation;
 import com.hlysine.create_power_loader.content.trains.StationChunkLoader;
-import com.simibubi.create.content.kinetics.base.IRotate;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import com.simibubi.create.content.trains.station.StationBlockEntity;
-import dev.ryanhcode.sable.companion.SableCompanion;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.content.kinetics.base.IRotate;
+import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
+import com.zurrtum.create.content.trains.station.StationBlockEntity;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -31,7 +30,7 @@ import java.util.Set;
 import static com.hlysine.create_power_loader.content.AbstractChunkLoaderBlock.ATTACHED;
 import static com.hlysine.create_power_loader.content.ChunkLoadManager.LoadedChunkPos;
 import static com.hlysine.create_power_loader.content.ChunkLoadManager.unforceAllChunks;
-import static com.simibubi.create.content.kinetics.base.DirectionalKineticBlock.FACING;
+import static com.zurrtum.create.content.kinetics.base.DirectionalKineticBlock.FACING;
 
 public abstract class AbstractChunkLoaderBlockEntity extends KineticBlockEntity implements ChunkLoader {
 
@@ -68,8 +67,8 @@ public abstract class AbstractChunkLoaderBlockEntity extends KineticBlockEntity 
     }
 
     @Override
-    public @Nullable Pair<ResourceLocation, BlockPos> getLocation() {
-        return Pair.of(getLevel().dimension().location(), getBlockPos());
+    public @Nullable Pair<Identifier, BlockPos> getLocation() {
+        return Pair.of(getLevel().dimension().identifier(), getBlockPos());
     }
 
     public void updateAttachedStation(StationBlockEntity be) {
@@ -118,7 +117,7 @@ public abstract class AbstractChunkLoaderBlockEntity extends KineticBlockEntity 
     public void tick() {
         super.tick();
 
-        boolean server = (!level.isClientSide || isVirtual()) && (level instanceof ServerLevel);
+        boolean server = (!level.isClientSide() || isVirtual()) && (level instanceof ServerLevel);
 
         if (!server) {
             spawnParticles();
@@ -160,7 +159,7 @@ public abstract class AbstractChunkLoaderBlockEntity extends KineticBlockEntity 
         if (canLoadChunks()) {
             ChunkLoadManager.updateForcedChunks(
                     (ServerLevel) level,
-                    new ChunkLoadManager.DimensionalBlockPos(getLevel().dimension().location(), getBlockPos()),
+                    new ChunkLoadManager.DimensionalBlockPos(getLevel().dimension().identifier(), getBlockPos()),
                     getBlockPos(),
                     getLoadingRange(),
                     forcedChunks
@@ -202,7 +201,7 @@ public abstract class AbstractChunkLoaderBlockEntity extends KineticBlockEntity 
     @Override
     public void destroy() {
         super.destroy();
-        boolean server = (!level.isClientSide || isVirtual()) && (level instanceof ServerLevel);
+        boolean server = (!level.isClientSide() || isVirtual()) && (level instanceof ServerLevel);
         if (server)
             unforceAllChunks(level.getServer(), getBlockPos(), forcedChunks);
         updateAttachedStation(null);
@@ -212,7 +211,7 @@ public abstract class AbstractChunkLoaderBlockEntity extends KineticBlockEntity 
     @Override
     public void remove() {
         super.remove();
-        boolean server = (!level.isClientSide || isVirtual()) && (level instanceof ServerLevel);
+        boolean server = (!level.isClientSide() || isVirtual()) && (level instanceof ServerLevel);
         if (server)
             unforceAllChunks(level.getServer(), getBlockPos(), forcedChunks);
         updateAttachedStation(null);
@@ -220,15 +219,15 @@ public abstract class AbstractChunkLoaderBlockEntity extends KineticBlockEntity 
     }
 
     @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
-        isLoaderActive = compound.getBoolean("CoreActive");
+    protected void read(ValueInput view, boolean clientPacket) {
+        super.read(view, clientPacket);
+        isLoaderActive = view.getBooleanOr("CoreActive", false);
     }
 
     @Override
-    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        compound.putBoolean("CoreActive", isLoaderActive);
-        super.write(compound, registries, clientPacket);
+    protected void write(ValueOutput view, boolean clientPacket) {
+        view.putBoolean("CoreActive", isLoaderActive);
+        super.write(view, clientPacket);
     }
 
     public abstract int getLoadingRange();
@@ -247,7 +246,7 @@ public abstract class AbstractChunkLoaderBlockEntity extends KineticBlockEntity 
             return;
 
         double speed = .0625f;
-        Vec3 normal = Vec3.atLowerCornerOf(getBlockState().getValue(BlockStateProperties.FACING).getNormal());
+        Vec3 normal = Vec3.atLowerCornerOf(getBlockState().getValue(BlockStateProperties.FACING).getUnitVec3i());
         Vec3 v2 = c.add(VecHelper.offsetRandomly(Vec3.ZERO, r, .5f)
                         .multiply(1, 1, 1)
                         .normalize()

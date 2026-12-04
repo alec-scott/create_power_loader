@@ -1,29 +1,32 @@
-package com.hlysine.create_power_loader;
+package com.hlysine.create_power_loader.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.hlysine.create_power_loader.CreatePowerLoader;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.simibubi.create.foundation.gui.AllIcons;
-import net.createmod.catnip.gui.element.DelegatedStencilElement;
-import net.createmod.catnip.theme.Color;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
+import com.zurrtum.create.catnip.theme.Color;
+import com.zurrtum.create.client.foundation.gui.AllIcons;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 
+/**
+ * PORT-NOTE(26.1 Fabric): moved to the client package; drawing follows Create Fly's {@link AllIcons} (GUI blits through
+ * {@code RenderPipelines.GUI_TEXTURED}).
+ */
 public class CPLIcons extends AllIcons {
 
-    public static final ResourceLocation ICON_ATLAS = CreatePowerLoader.asResource("textures/gui/icons.png");
+    public static final Identifier ICON_ATLAS = CreatePowerLoader.asResource("textures/gui/icons.png");
     public static final int ICON_ATLAS_SIZE = 48;
 
     private static int x = 0, y = -1;
-    private int iconX;
-    private int iconY;
+    private final int iconX;
+    private final int iconY;
 
     public static final CPLIcons
             I_1x1 = newRow(),
@@ -44,25 +47,27 @@ public class CPLIcons extends AllIcons {
         return new CPLIcons(x = 0, ++y);
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
-    public void bind() {
-        RenderSystem.setShaderTexture(0, ICON_ATLAS);
+    public RenderType bind() {
+        return RenderTypes.text(ICON_ATLAS);
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
-    public void render(GuiGraphics graphics, int x, int y) {
-        graphics.blit(ICON_ATLAS, x, y, 0, iconX, iconY, 16, 16, ICON_ATLAS_SIZE, ICON_ATLAS_SIZE);
+    public void render(GuiGraphicsExtractor graphics, int x, int y) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_ATLAS, x, y, iconX, iconY, 16, 16, ICON_ATLAS_SIZE, ICON_ATLAS_SIZE);
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Override
+    public void render(GuiGraphicsExtractor graphics, int x, int y, int color) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_ATLAS, x, y, iconX, iconY, 16, 16, 16, 16, ICON_ATLAS_SIZE, ICON_ATLAS_SIZE, color);
+    }
+
     @Override
     public void render(PoseStack ms, MultiBufferSource buffer, int color) {
-        VertexConsumer builder = buffer.getBuffer(RenderType.text(ICON_ATLAS));
+        VertexConsumer builder = buffer.getBuffer(RenderTypes.text(ICON_ATLAS));
         Matrix4f matrix = ms.last().pose();
         Color rgb = new Color(color);
-        int light = LightTexture.FULL_BRIGHT;
+        int light = LightCoordsUtil.FULL_BRIGHT;
 
         Vec3 vec1 = new Vec3(0, 0, 0);
         Vec3 vec2 = new Vec3(0, 1, 0);
@@ -80,17 +85,8 @@ public class CPLIcons extends AllIcons {
         vertex(builder, matrix, vec4, rgb, u2, v1, light);
     }
 
-    @OnlyIn(Dist.CLIENT)
     private void vertex(VertexConsumer builder, Matrix4f matrix, Vec3 vec, Color rgb, float u, float v, int light) {
         builder.addVertex(matrix, (float) vec.x, (float) vec.y, (float) vec.z)
-                .setColor(rgb.getRed(), rgb.getGreen(), rgb.getBlue(), 255)
-                .setUv(u, v)
-                .setLight(light);
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    @Override
-    public DelegatedStencilElement asStencil() {
-        return new DelegatedStencilElement().withStencilRenderer((ms, w, h, alpha) -> this.render(ms, 0, 0)).withBounds(16, 16);
+                .setColor(rgb.getRed(), rgb.getGreen(), rgb.getBlue(), 255).setUv(u, v).setLight(light);
     }
 }

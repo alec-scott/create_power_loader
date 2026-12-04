@@ -6,15 +6,15 @@ import com.hlysine.create_power_loader.content.ChunkLoadManager;
 import com.hlysine.create_power_loader.content.ChunkLoader;
 import com.hlysine.create_power_loader.content.LoaderMode;
 import com.hlysine.create_power_loader.content.LoaderType;
-import com.simibubi.create.content.contraptions.Contraption;
-import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import com.simibubi.create.content.trains.entity.Carriage;
-import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
-import com.simibubi.create.content.trains.entity.TravellingPoint;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.content.contraptions.Contraption;
+import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
+import com.zurrtum.create.content.trains.entity.Carriage;
+import com.zurrtum.create.content.trains.entity.CarriageContraptionEntity;
+import com.zurrtum.create.content.trains.entity.TravellingPoint;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -58,10 +58,10 @@ public class CarriageChunkLoader implements ChunkLoader {
     }
 
     @Override
-    public Pair<ResourceLocation, BlockPos> getLocation() {
+    public Pair<Identifier, BlockPos> getLocation() {
         if (carriage.train.graph == null) return null;
         return Pair.of(
-                carriage.leadingBogey().trailing().node1.getLocation().getDimension().location(),
+                carriage.leadingBogey().trailing().node1.getLocation().getDimension().identifier(),
                 BlockPos.containing(carriage.leadingBogey().trailing().getPosition(carriage.train.graph))
         );
     }
@@ -97,16 +97,16 @@ public class CarriageChunkLoader implements ChunkLoader {
     private void addLoadTargets(Set<ChunkLoadManager.DimensionalBlockPos> loadTargets, TravellingPoint point) {
         if (point.edge.isInterDimensional()) {
             loadTargets.add(new ChunkLoadManager.DimensionalBlockPos(
-                    point.node1.getLocation().getDimension().location(),
+                    point.node1.getLocation().getDimension().identifier(),
                     BlockPos.containing(point.node1.getLocation().getLocation())
             ));
             loadTargets.add(new ChunkLoadManager.DimensionalBlockPos(
-                    point.node2.getLocation().getDimension().location(),
+                    point.node2.getLocation().getDimension().identifier(),
                     BlockPos.containing(point.node2.getLocation().getLocation())
             ));
         } else {
             loadTargets.add(new ChunkLoadManager.DimensionalBlockPos(
-                    point.node1.getLocation().getDimension().location(),
+                    point.node1.getLocation().getDimension().identifier(),
                     BlockPos.containing(point.getPosition(carriage.train.graph))
             ));
         }
@@ -118,16 +118,16 @@ public class CarriageChunkLoader implements ChunkLoader {
         if (!known) return;
 
         Contraption contraption = entity.getContraption();
-        andesite = !contraption.isActorTypeDisabled(ItemStack.EMPTY) && !contraption.isActorTypeDisabled(CPLBlocks.ANDESITE_CHUNK_LOADER.asStack());
-        brass = !contraption.isActorTypeDisabled(ItemStack.EMPTY) && !contraption.isActorTypeDisabled(CPLBlocks.BRASS_CHUNK_LOADER.asStack());
+        andesite = !contraption.isActorTypeDisabled(ItemStack.EMPTY) && !contraption.isActorTypeDisabled(new ItemStack(CPLBlocks.ANDESITE_CHUNK_LOADER_ITEM));
+        brass = !contraption.isActorTypeDisabled(ItemStack.EMPTY) && !contraption.isActorTypeDisabled(new ItemStack(CPLBlocks.BRASS_CHUNK_LOADER_ITEM));
         if (!andesite && !brass) return;
 
         boolean hasAndesite = false, hasBrass = false;
         for (MutablePair<StructureTemplate.StructureBlockInfo, MovementContext> actor : entity.getContraption().getActors()) {
-            if (!hasAndesite && actor.left.state().is(CPLBlocks.ANDESITE_CHUNK_LOADER.get())) {
+            if (!hasAndesite && actor.left.state().is(CPLBlocks.ANDESITE_CHUNK_LOADER)) {
                 hasAndesite = true;
             }
-            if (!hasBrass && actor.left.state().is(CPLBlocks.BRASS_CHUNK_LOADER.get())) {
+            if (!hasBrass && actor.left.state().is(CPLBlocks.BRASS_CHUNK_LOADER)) {
                 hasBrass = true;
             }
             if (hasAndesite && hasBrass) break;
@@ -152,7 +152,7 @@ public class CarriageChunkLoader implements ChunkLoader {
 
     public static CarriageChunkLoader read(Carriage carriage, CompoundTag nbt) {
         if (nbt.contains("andesite") && nbt.contains("brass"))
-            return new CarriageChunkLoader(carriage, true, nbt.getBoolean("andesite"), nbt.getBoolean("brass"));
+            return new CarriageChunkLoader(carriage, true, nbt.getBooleanOr("andesite", false), nbt.getBooleanOr("brass", false));
         return new CarriageChunkLoader(carriage, false, false, false);
     }
 }

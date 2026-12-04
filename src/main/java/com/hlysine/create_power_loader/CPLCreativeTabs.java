@@ -1,30 +1,31 @@
 package com.hlysine.create_power_loader;
 
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
+/**
+ * PORT-NOTE(26.1 Fabric): was a NeoForge DeferredRegister; upstream placed the tab after Create's "palettes" tab
+ * ({@code withTabsBefore}), which Fabric's builder does not offer.
+ */
 public class CPLCreativeTabs {
-    // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "create_power_loader" namespace
-    private static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreatePowerLoader.MODID);
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = CREATIVE_MODE_TABS.register("main", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.create_power_loader.main"))
-            .withTabsBefore(ResourceLocation.fromNamespaceAndPath("create", "palettes"))
-            .icon(() -> new ItemStack(CPLBlocks.BRASS_CHUNK_LOADER.get()))
-            .displayItems((params, output) -> {
-                output.accept(new ItemStack(CPLBlocks.EMPTY_ANDESITE_CHUNK_LOADER), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
-                output.accept(new ItemStack(CPLBlocks.EMPTY_BRASS_CHUNK_LOADER), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
-                output.accept(new ItemStack(CPLBlocks.ANDESITE_CHUNK_LOADER), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
-                output.accept(new ItemStack(CPLBlocks.BRASS_CHUNK_LOADER), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
-            })
-            .build());
+    public static final ResourceKey<CreativeModeTab> MAIN_KEY = ResourceKey.create(Registries.CREATIVE_MODE_TAB, CreatePowerLoader.asResource("main"));
 
-    public static void register(IEventBus modEventBus) {
-        CREATIVE_MODE_TABS.register(modEventBus);
+    public static void register() {
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, MAIN_KEY, FabricCreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.create_power_loader.main"))
+                .icon(() -> new ItemStack(CPLBlocks.BRASS_CHUNK_LOADER_ITEM))
+                .displayItems((params, output) -> {
+                    output.accept(new ItemStack(CPLBlocks.EMPTY_ANDESITE_CHUNK_LOADER_ITEM));
+                    output.accept(new ItemStack(CPLBlocks.EMPTY_BRASS_CHUNK_LOADER_ITEM));
+                    output.accept(new ItemStack(CPLBlocks.ANDESITE_CHUNK_LOADER_ITEM));
+                    output.accept(new ItemStack(CPLBlocks.BRASS_CHUNK_LOADER_ITEM));
+                })
+                .build());
     }
 }

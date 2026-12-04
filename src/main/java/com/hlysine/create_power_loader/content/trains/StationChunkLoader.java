@@ -6,16 +6,14 @@ import com.hlysine.create_power_loader.content.ChunkLoadManager.LoadedChunkPos;
 import com.hlysine.create_power_loader.content.ChunkLoader;
 import com.hlysine.create_power_loader.content.LoaderMode;
 import com.hlysine.create_power_loader.content.LoaderType;
-import com.simibubi.create.content.trains.graph.TrackGraph;
-import com.simibubi.create.content.trains.station.GlobalStation;
-import net.createmod.catnip.nbt.NBTHelper;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.content.trains.graph.TrackGraph;
+import com.zurrtum.create.content.trains.station.GlobalStation;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -56,9 +54,9 @@ public class StationChunkLoader implements ChunkLoader {
     }
 
     @Override
-    public @Nullable Pair<ResourceLocation, BlockPos> getLocation() {
+    public @Nullable Pair<Identifier, BlockPos> getLocation() {
         return Pair.of(
-                station.edgeLocation.getFirst().dimension.location(),
+                station.edgeLocation.getFirst().dimension.identifier(),
                 BlockPos.containing(station.edgeLocation.getFirst().getLocation().add(station.edgeLocation.getSecond().getLocation()).scale(0.5))
         );
     }
@@ -91,7 +89,7 @@ public class StationChunkLoader implements ChunkLoader {
         Set<ChunkLoadManager.DimensionalBlockPos> loadTargets = new HashSet<>();
         for (AttachedLoader attachment : attachments) {
             if (isEnabledForStation(attachment.type()))
-                loadTargets.add(new ChunkLoadManager.DimensionalBlockPos(station.blockEntityDimension.location(), attachment.pos()));
+                loadTargets.add(new ChunkLoadManager.DimensionalBlockPos(station.blockEntityDimension.identifier(), attachment.pos()));
         }
         ChunkLoadManager.updateForcedChunks(
                 (ServerLevel) level,
@@ -129,7 +127,7 @@ public class StationChunkLoader implements ChunkLoader {
     public static StationChunkLoader read(GlobalStation station, CompoundTag nbt) {
         StationChunkLoader loader = new StationChunkLoader(station);
         loader.attachments.clear();
-        loader.attachments.addAll(NBTHelper.readCompoundList(nbt.getList("Attachments", Tag.TAG_COMPOUND), AttachedLoader::read));
+        loader.attachments.addAll(NBTHelper.readCompoundList(nbt.getListOrEmpty("Attachments"), AttachedLoader::read));
         return loader;
     }
 
@@ -137,14 +135,14 @@ public class StationChunkLoader implements ChunkLoader {
         public CompoundTag write() {
             CompoundTag nbt = new CompoundTag();
             NBTHelper.writeEnum(nbt, "Type", type);
-            nbt.put("Pos", NbtUtils.writeBlockPos(pos));
+            nbt.store("Pos", BlockPos.CODEC, pos);
             return nbt;
         }
 
         public static AttachedLoader read(CompoundTag nbt) {
             return new AttachedLoader(
                     NBTHelper.readEnum(nbt, "Type", LoaderType.class),
-                    NbtUtils.readBlockPos(nbt, "Pos").orElseThrow()
+                    nbt.read("Pos", BlockPos.CODEC).orElseThrow()
             );
         }
 

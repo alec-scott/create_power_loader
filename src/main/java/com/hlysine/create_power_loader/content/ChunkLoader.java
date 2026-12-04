@@ -1,9 +1,9 @@
 package com.hlysine.create_power_loader.content;
 
 import com.hlysine.create_power_loader.content.ChunkLoadManager.LoadedChunkPos;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,7 +18,7 @@ public interface ChunkLoader {
     LoaderType getLoaderType();
 
     @Nullable
-    Pair<ResourceLocation, BlockPos> getLocation();
+    Pair<Identifier, BlockPos> getLocation();
 
     default void addToManager() {
         ChunkLoadManager.addLoader(getLoaderMode(), this);

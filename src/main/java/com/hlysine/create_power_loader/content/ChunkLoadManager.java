@@ -4,31 +4,22 @@ import com.hlysine.create_power_loader.CPLBlockEntityTypes;
 import com.hlysine.create_power_loader.CreatePowerLoader;
 import com.hlysine.create_power_loader.compat.SableCompat;
 import com.mojang.logging.LogUtils;
-import dev.ryanhcode.sable.companion.SableCompanion;
-import net.createmod.catnip.data.Pair;
+import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
-import net.neoforged.neoforge.common.world.chunk.TicketController;
-import net.neoforged.neoforge.common.world.chunk.TicketHelper;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
 import java.util.*;
 
 public class ChunkLoadManager {
-    private static final TicketController TICKET_CONTROLLER = new TicketController(
-            CreatePowerLoader.asResource("chunk_load_manager"),
-            ChunkLoadManager::validateTickets
-    );
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int SAVED_CHUNKS_DISCARD_TICKS = 100;
 
@@ -50,11 +41,14 @@ public class ChunkLoadManager {
         allLoaders.computeIfAbsent(mode, $ -> new WeakCollection<>()).remove(loader);
     }
 
-    public static void onServerWorldTick(LevelTickEvent.Pre event) {
-        if (event.getLevel().isClientSide())
-            return;
+    /**
+     * PORT-NOTE(26.1 Fabric): was a NeoForge {@code LevelTickEvent.Pre} listener; now
+     * {@code ServerTickEvents.START_LEVEL_TICK}.
+     */
+    public static void onServerWorldTick(ServerLevel level) {
+        ChunkTickets.onLevelTick(level);
 
-        MinecraftServer server = event.getLevel().getServer();
+        MinecraftServer server = level.getServer();
         if (savedChunksDiscardCountdown == 0) {
             for (Map.Entry<UUID, Set<LoadedChunkPos>> entry : savedForcedChunks.entrySet()) {
                 unforceAllChunks(server, entry.getKey(), entry.getValue());
@@ -127,80 +121,66 @@ public class ChunkLoadManager {
 //        }
         BlockPos projected = SableCompat.projectOutOfSubLevel(level, center.pos);
 //        if (projected.equals(center.pos)) return ret;
-        ChunkPos projectedChunk = new ChunkPos(projected);
-        for (int i = projectedChunk.x - radius + 1; i <= projectedChunk.x + radius - 1; i++) {
-            for (int j = projectedChunk.z - radius + 1; j <= projectedChunk.z + radius - 1; j++) {
+        ChunkPos projectedChunk = ChunkPos.containing(projected);
+        for (int i = projectedChunk.x() - radius + 1; i <= projectedChunk.x() + radius - 1; i++) {
+            for (int j = projectedChunk.z() - radius + 1; j <= projectedChunk.z() + radius - 1; j++) {
                 ret.add(new LoadedChunkPos(center.dimension(), i, j));
             }
         }
         return ret;
     }
 
-    private static <T extends Comparable<? super T>> void forceChunk(MinecraftServer server, T owner, ResourceLocation dimension, int chunkX, int chunkZ, boolean add) {
+    private static <T extends Comparable<? super T>> void forceChunk(MinecraftServer server, T owner, Identifier dimension, int chunkX, int chunkZ, boolean add) {
         ServerLevel targetLevel = server.getLevel(ResourceKey.create(Registries.DIMENSION, dimension));
-        assert targetLevel != null;
-        if (owner instanceof BlockPos) {
-            TICKET_CONTROLLER.forceChunk(targetLevel, (BlockPos) owner, chunkX, chunkZ, add, true);
-        } else {
-            TICKET_CONTROLLER.forceChunk(targetLevel, (UUID) owner, chunkX, chunkZ, add, true);
+        if (targetLevel == null) {
+            LOGGER.warn("CPL: cannot {} chunk [{}, {}] in missing dimension {}", add ? "force" : "unforce", chunkX, chunkZ, dimension);
+            return;
         }
+        ChunkTickets.forceChunk(targetLevel, owner, chunkX, chunkZ, add);
     }
 
     public static Set<LoadedChunkPos> getSavedForcedChunks(UUID entityUUID) {
         return savedForcedChunks.remove(entityUUID);
     }
 
-    public static void validateTickets(ServerLevel level, TicketHelper helper) {
-        helper.getBlockTickets().forEach((blockPos, tickets) -> {
-            LOGGER.debug("CPL: Inspecting level {} position {} which has {} non-ticking tickets and {} ticking tickets.",
-                    level.dimension().location(),
+    /**
+     * PORT-NOTE(26.1 Fabric): was NeoForge's ticket validation callback ({@code TicketHelper}); called by
+     * {@link ChunkTickets} on a level's first tick with the owners saved for that level. Only "ticking" tickets exist
+     * now, so the non-ticking cleanup is gone.
+     */
+    public static void validateTickets(ServerLevel level, Map<BlockPos, LongSet> blockTickets, Map<UUID, LongSet> entityTickets) {
+        blockTickets.forEach((blockPos, tickets) -> {
+            LOGGER.debug("CPL: Inspecting level {} position {} which has {} tickets.",
+                    level.dimension().identifier(),
                     blockPos.toShortString(),
-                    tickets.nonTicking().size(),
-                    tickets.ticking().size());
+                    tickets.size());
             // TODO: Cannot find block entities in sub-level plots
-            AbstractChunkLoaderBlockEntity blockEntity = level.getBlockEntity(blockPos, CPLBlockEntityTypes.BRASS_CHUNK_LOADER.get()).orElse(null);
+            AbstractChunkLoaderBlockEntity blockEntity = level.getBlockEntity(blockPos, CPLBlockEntityTypes.BRASS_CHUNK_LOADER).orElse(null);
             if (blockEntity == null)
-                blockEntity = level.getBlockEntity(blockPos, CPLBlockEntityTypes.ANDESITE_CHUNK_LOADER.get()).orElse(null);
+                blockEntity = level.getBlockEntity(blockPos, CPLBlockEntityTypes.ANDESITE_CHUNK_LOADER).orElse(null);
             if (blockEntity == null) {
-                helper.removeAllTickets(blockPos);
-                LOGGER.debug("CPL: level {} position {} unforced: Cannot find block entity.", level.dimension().location(), blockPos.toShortString());
+                ChunkTickets.removeAllTickets(level, blockPos);
+                LOGGER.debug("CPL: level {} position {} unforced: Cannot find block entity.", level.dimension().identifier(), blockPos.toShortString());
                 return;
             }
 
-            for (Long chunk : tickets.nonTicking()) {
-                ChunkPos chunkPos = new ChunkPos(chunk);
-                helper.removeTicket(blockPos, chunk, false);
-                LOGGER.debug("CPL: level {} position {} unforced non-ticking {}", level.dimension().location(), blockPos.toShortString(), chunkPos);
-            }
-
             Set<LoadedChunkPos> forcedChunks = new HashSet<>();
-            for (Long chunk : tickets.ticking()) {
-                ChunkPos chunkPos = new ChunkPos(chunk);
-                forcedChunks.add(new LoadedChunkPos(level.dimension().location(), chunkPos));
+            for (long chunk : tickets) {
+                forcedChunks.add(new LoadedChunkPos(level, chunk));
             }
             blockEntity.reclaimChunks(forcedChunks);
-            LOGGER.debug("CPL: level {} position {} reclaimed {} chunks.", level.dimension().location(), blockPos.toShortString(), forcedChunks.size());
+            LOGGER.debug("CPL: level {} position {} reclaimed {} chunks.", level.dimension().identifier(), blockPos.toShortString(), forcedChunks.size());
         });
 
-        helper.getEntityTickets().forEach((entityUUID, tickets) -> {
+        entityTickets.forEach((entityUUID, tickets) -> {
             // We can't get entities at this point
             // Saving the chunk list for the movement behaviours to use
 
-            Set<LoadedChunkPos> savedChunks = new HashSet<>();
-            if (savedForcedChunks.containsKey(entityUUID)) {
-                savedChunks = savedForcedChunks.get(entityUUID);
-            }
-            for (Long chunk : tickets.nonTicking()) {
+            Set<LoadedChunkPos> savedChunks = savedForcedChunks.computeIfAbsent(entityUUID, $ -> new HashSet<>());
+            for (long chunk : tickets) {
                 savedChunks.add(new LoadedChunkPos(level, chunk));
             }
-            for (Long chunk : tickets.ticking()) {
-                savedChunks.add(new LoadedChunkPos(level, chunk));
-            }
-            savedForcedChunks.put(entityUUID, savedChunks);
-            LOGGER.debug("CPL: Inspecting entity {} which has {} non-ticking tickets and {} ticking tickets.",
-                    entityUUID,
-                    tickets.nonTicking().size(),
-                    tickets.ticking().size());
+            LOGGER.debug("CPL: Inspecting entity {} which has {} tickets.", entityUUID, tickets.size());
         });
         savedChunksDiscardCountdown = SAVED_CHUNKS_DISCARD_TICKS;
     }
@@ -237,19 +217,15 @@ public class ChunkLoadManager {
         }
     }
 
-    private static void registerTicketControllers(RegisterTicketControllersEvent event) {
-        event.register(TICKET_CONTROLLER);
+    public static void register() {
+        ChunkTickets.register();
     }
 
-    public static void register(IEventBus modBus) {
-        modBus.addListener(ChunkLoadManager::registerTicketControllers);
-    }
-
-    public record DimensionalBlockPos(@NotNull ResourceLocation dimension, @NotNull BlockPos pos) {
+    public record DimensionalBlockPos(@NotNull Identifier dimension, @NotNull BlockPos pos) {
         @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
-            if (!(obj instanceof DimensionalBlockPos(ResourceLocation dimension1, BlockPos pos1))) return false;
+            if (!(obj instanceof DimensionalBlockPos(Identifier dimension1, BlockPos pos1))) return false;
             if (!Objects.equals(dimension1, this.dimension)) return false;
             if (!Objects.equals(pos1, this.pos)) return false;
             return true;
@@ -257,9 +233,9 @@ public class ChunkLoadManager {
 
         public boolean chunkEquals(Object obj) {
             if (this == obj) return true;
-            if (!(obj instanceof DimensionalBlockPos(ResourceLocation dimension1, BlockPos pos1))) return false;
+            if (!(obj instanceof DimensionalBlockPos(Identifier dimension1, BlockPos pos1))) return false;
             if (!Objects.equals(dimension1, this.dimension)) return false;
-            if (!Objects.equals(new ChunkPos(pos1), new ChunkPos(this.pos))) return false;
+            if (!Objects.equals(ChunkPos.containing(pos1), ChunkPos.containing(this.pos))) return false;
             return true;
         }
 
@@ -269,26 +245,26 @@ public class ChunkLoadManager {
         }
     }
 
-    public record LoadedChunkPos(@NotNull ResourceLocation dimension, @NotNull ChunkPos chunkPos) {
+    public record LoadedChunkPos(@NotNull Identifier dimension, @NotNull ChunkPos chunkPos) {
 
         public LoadedChunkPos(@NotNull Level level, long chunkPos) {
-            this(level.dimension().location(), new ChunkPos(chunkPos));
+            this(level.dimension().identifier(), ChunkPos.unpack(chunkPos));
         }
 
-        public LoadedChunkPos(@NotNull ResourceLocation level, int pX, int pZ) {
+        public LoadedChunkPos(@NotNull Identifier level, int pX, int pZ) {
             this(level, new ChunkPos(pX, pZ));
         }
 
         public LoadedChunkPos(@NotNull Level level, BlockPos blockPos) {
-            this(level.dimension().location(), new ChunkPos(blockPos));
+            this(level.dimension().identifier(), ChunkPos.containing(blockPos));
         }
 
         public int x() {
-            return this.chunkPos.x;
+            return this.chunkPos.x();
         }
 
         public int z() {
-            return this.chunkPos.z;
+            return this.chunkPos.z();
         }
 
         @Override

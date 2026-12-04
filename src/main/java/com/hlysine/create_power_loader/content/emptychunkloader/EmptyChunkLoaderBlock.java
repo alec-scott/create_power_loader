@@ -1,8 +1,7 @@
 package com.hlysine.create_power_loader.content.emptychunkloader;
 
-import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
-import com.simibubi.create.foundation.block.IBE;
-import com.tterrag.registrate.util.entry.BlockEntityEntry;
+import com.zurrtum.create.content.kinetics.base.DirectionalKineticBlock;
+import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -10,11 +9,13 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.function.Supplier;
+
 public class EmptyChunkLoaderBlock extends DirectionalKineticBlock implements IBE<EmptyChunkLoaderBlockEntity> {
 
-    protected final BlockEntityEntry<EmptyChunkLoaderBlockEntity> entityEntry;
+    protected final Supplier<BlockEntityType<EmptyChunkLoaderBlockEntity>> entityEntry;
 
-    public EmptyChunkLoaderBlock(Properties properties, BlockEntityEntry<EmptyChunkLoaderBlockEntity> entityEntry) {
+    public EmptyChunkLoaderBlock(Properties properties, Supplier<BlockEntityType<EmptyChunkLoaderBlockEntity>> entityEntry) {
         super(properties);
         this.entityEntry = entityEntry;
     }

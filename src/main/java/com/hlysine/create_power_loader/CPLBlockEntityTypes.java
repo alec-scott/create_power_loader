@@ -1,40 +1,35 @@
 package com.hlysine.create_power_loader;
 
-import com.hlysine.create_power_loader.content.emptychunkloader.EmptyChunkLoaderBlockEntity;
-import com.hlysine.create_power_loader.content.emptychunkloader.EmptyChunkLoaderRenderer;
 import com.hlysine.create_power_loader.content.andesitechunkloader.AndesiteChunkLoaderBlockEntity;
-import com.hlysine.create_power_loader.content.andesitechunkloader.AndesiteChunkLoaderRenderer;
 import com.hlysine.create_power_loader.content.brasschunkloader.BrassChunkLoaderBlockEntity;
-import com.hlysine.create_power_loader.content.brasschunkloader.BrassChunkLoaderRenderer;
-import com.simibubi.create.foundation.data.CreateRegistrate;
-import com.tterrag.registrate.util.entry.BlockEntityEntry;
+import com.hlysine.create_power_loader.content.emptychunkloader.EmptyChunkLoaderBlockEntity;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
+
+/**
+ * PORT-NOTE(26.1 Fabric): was Registrate; renderers are registered on the client in {@code client/CPLClientRegistry}.
+ */
 public class CPLBlockEntityTypes {
-    private static final CreateRegistrate REGISTRATE = CreatePowerLoader.getRegistrate();
+    public static final BlockEntityType<EmptyChunkLoaderBlockEntity> EMPTY_ANDESITE_CHUNK_LOADER =
+            register("empty_andesite_chunk_loader", EmptyChunkLoaderBlockEntity::andesite, CPLBlocks.EMPTY_ANDESITE_CHUNK_LOADER);
 
-    public static final BlockEntityEntry<EmptyChunkLoaderBlockEntity> EMPTY_ANDESITE_CHUNK_LOADER = REGISTRATE
-            .blockEntity("empty_andesite_chunk_loader", EmptyChunkLoaderBlockEntity::new)
-            .validBlocks(CPLBlocks.EMPTY_ANDESITE_CHUNK_LOADER)
-            .renderer(() -> EmptyChunkLoaderRenderer::new)
-            .register();
+    public static final BlockEntityType<AndesiteChunkLoaderBlockEntity> ANDESITE_CHUNK_LOADER =
+            register("andesite_chunk_loader", AndesiteChunkLoaderBlockEntity::new, CPLBlocks.ANDESITE_CHUNK_LOADER);
 
-    public static final BlockEntityEntry<AndesiteChunkLoaderBlockEntity> ANDESITE_CHUNK_LOADER = REGISTRATE
-            .blockEntity("andesite_chunk_loader", AndesiteChunkLoaderBlockEntity::new)
-            .validBlocks(CPLBlocks.ANDESITE_CHUNK_LOADER)
-            .renderer(() -> AndesiteChunkLoaderRenderer::new)
-            .register();
+    public static final BlockEntityType<EmptyChunkLoaderBlockEntity> EMPTY_BRASS_CHUNK_LOADER =
+            register("empty_brass_chunk_loader", EmptyChunkLoaderBlockEntity::brass, CPLBlocks.EMPTY_BRASS_CHUNK_LOADER);
 
-    public static final BlockEntityEntry<EmptyChunkLoaderBlockEntity> EMPTY_BRASS_CHUNK_LOADER = REGISTRATE
-            .blockEntity("empty_brass_chunk_loader", EmptyChunkLoaderBlockEntity::new)
-            .validBlocks(CPLBlocks.EMPTY_BRASS_CHUNK_LOADER)
-            .renderer(() -> EmptyChunkLoaderRenderer::new)
-            .register();
+    public static final BlockEntityType<BrassChunkLoaderBlockEntity> BRASS_CHUNK_LOADER =
+            register("brass_chunk_loader", BrassChunkLoaderBlockEntity::new, CPLBlocks.BRASS_CHUNK_LOADER);
 
-    public static final BlockEntityEntry<BrassChunkLoaderBlockEntity> BRASS_CHUNK_LOADER = REGISTRATE
-            .blockEntity("brass_chunk_loader", BrassChunkLoaderBlockEntity::new)
-            .validBlocks(CPLBlocks.BRASS_CHUNK_LOADER)
-            .renderer(() -> BrassChunkLoaderRenderer::new)
-            .register();
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity> BlockEntityType<T> register(
+            String id, FabricBlockEntityTypeBuilder.Factory<T> factory, Block... blocks) {
+        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, CreatePowerLoader.asResource(id), FabricBlockEntityTypeBuilder.create(factory, blocks).build());
+    }
 
     public static void register() {
     }

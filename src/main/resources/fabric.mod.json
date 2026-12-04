@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "create_power_loader",
+  "version": "${version}",
+  "name": "Create: Power Loader",
+  "description": "Mechanical chunk loaders for Create.\n\nUnofficial Fabric 26.1.2 port on Create Fly.",
+  "authors": ["Lysine"],
+  "contact": {
+    "sources": "https://github.com/hlysine/create_power_loader",
+    "issues": "https://github.com/hlysine/create_power_loader/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.hlysine.create_power_loader.CreatePowerLoader"],
+    "client": ["com.hlysine.create_power_loader.CreatePowerLoaderClient"],
+    "jei_mod_plugin": ["com.hlysine.create_power_loader.compat.jei.CPLJeiPlugin"]
+  },
+  "mixins": [
+    "create_power_loader.mixins.json"
+  ],
+  "depends": {
+    "minecraft": "${minecraft_version}",
+    "fabricloader": ">=${fabric_loader_version}",
+    "fabric-api": ">=${fabric_api_version}",
+    "create": "${create_fly_version_range}",
+    "java": ">=25"
+  },
+  "suggests": { "jei": ">=29.47.0" }
+}

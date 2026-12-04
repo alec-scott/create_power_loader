@@ -4,16 +4,15 @@ import com.hlysine.create_power_loader.content.ChunkLoadManager;
 import com.hlysine.create_power_loader.content.ChunkLoader;
 import com.hlysine.create_power_loader.content.LoaderMode;
 import com.hlysine.create_power_loader.content.LoaderType;
-import com.simibubi.create.content.trains.entity.Carriage;
-import com.simibubi.create.content.trains.entity.Train;
-import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.zurrtum.create.content.trains.entity.Carriage;
+import com.zurrtum.create.content.trains.entity.Train;
+import com.zurrtum.create.catnip.data.Pair;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -54,11 +53,11 @@ public class TrainChunkLoader implements ChunkLoader {
     }
 
     @Override
-    public Pair<ResourceLocation, BlockPos> getLocation() {
+    public Pair<Identifier, BlockPos> getLocation() {
         if (train.graph == null) return null;
         return train.carriages.stream().findFirst()
                 .map(carriage -> Pair.of(
-                        carriage.leadingBogey().trailing().node1.getLocation().getDimension().location(),
+                        carriage.leadingBogey().trailing().node1.getLocation().getDimension().identifier(),
                         BlockPos.containing(carriage.leadingBogey().trailing().getPosition(train.graph))
                 ))
                 .orElse(null);
@@ -112,7 +111,7 @@ public class TrainChunkLoader implements ChunkLoader {
 
     public static TrainChunkLoader read(Train train, CompoundTag nbt) {
         TrainChunkLoader loader = new TrainChunkLoader(train);
-        ListTag list = nbt.getList("CarriageLoaders", Tag.TAG_COMPOUND);
+        ListTag list = nbt.getListOrEmpty("CarriageLoaders");
         // do not use saved data if sizes don't match,
         // because we have no idea which saved tag corresponds to which carriage
         if (list.size() == train.carriages.size()) {

@@ -1,12 +1,13 @@
 pluginManagement {
     repositories {
-        mavenLocal()
+        maven { url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
         gradlePluginPortal()
-        maven { url = 'https://maven.neoforged.net/' }
-        maven { url = 'https://maven.parchmentmc.org' }
     }
 }
 
 plugins {
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.9.0'
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
+
+rootProject.name = "create_power_loader"

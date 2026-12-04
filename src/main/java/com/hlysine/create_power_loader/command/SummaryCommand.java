@@ -12,7 +12,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -26,11 +26,11 @@ public class SummaryCommand {
 
     public static ArgumentBuilder<CommandSourceStack, ?> register() {
         return Commands.literal("summary")
-                .requires(cs -> cs.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("dimension", DimensionArgument.dimension())
                         .executes(ctx -> {
                             CommandSourceStack source = ctx.getSource();
-                            fillReport(ctx.getArgument("dimension", ResourceLocation.class),
+                            fillReport(ctx.getArgument("dimension", Identifier.class),
                                     (s, f) -> source.sendSuccess(() -> Component.literal(s).withStyle(st -> st.withColor(f)), false),
                                     (c) -> source.sendSuccess(() -> c, false));
                             return Command.SINGLE_SUCCESS;
@@ -49,7 +49,7 @@ public class SummaryCommand {
     private static int gray = ChatFormatting.GRAY.getColor();
     private static int blue = 0xD3DEDC;
 
-    private static void fillReport(@Nullable ResourceLocation dimension,
+    private static void fillReport(@Nullable Identifier dimension,
                                    BiConsumer<String, Integer> chat,
                                    Consumer<Component> chatRaw) {
         List<ChunkLoader> loaders = new LinkedList<>();
