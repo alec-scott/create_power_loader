@@ -1,23 +1,12 @@
 {
   "type": "create:mechanical_crafting",
-  "neoforge:conditions": [{"type": "neoforge:true"}],
   "accept_mirrored": false,
   "key": {
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "R": {
-      "item": "minecraft:respawn_anchor"
-    },
-    "S": {
-      "item": "create:shaft"
-    },
-    "C": {
-      "item": "create:brass_casing"
-    },
-    "P": {
-      "item": "create:precision_mechanism"
-    }
+    "G": "#c:glass_blocks",
+    "R": "minecraft:respawn_anchor",
+    "S": "create:shaft",
+    "C": "create:brass_casing",
+    "P": "create:precision_mechanism"
   },
   "pattern": [
     "GGGGG",
@@ -27,6 +16,7 @@
     "CCSCC"
   ],
   "result": {
+    "count": 1,
     "id": "create_power_loader:empty_brass_chunk_loader"
   }
 }
