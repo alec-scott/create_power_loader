@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "create_power_loader_gametest",
+  "version": "1.0.0",
+  "name": "Create: Power Loader game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["com.hlysine.create_power_loader.content.CPLGameTests"]
+  },
+  "depends": { "create_power_loader": "*", "fabric-gametest-api-v1": "*" }
+}

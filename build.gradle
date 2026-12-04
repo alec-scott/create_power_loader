@@ -74,3 +74,13 @@ tasks.withType(Jar).configureEach {
 jar {
     from('LICENSE') { rename { "LICENSE_create_power_loader" } }
 }
+
+// Server-side game tests (src/gametest). Run with ./gradlew runGameTest; headless, no client and no world save.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'create_power_loader_gametest'
+        enableGameTests = true
+        enableClientGameTests = false
+    }
+}
