@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
-version = "${mod_version}+fabric-mc${minecraft_version}"
+version = "${mod_version}+mc${minecraft_version}-fabric.${build_number}"
 group = maven_group
 base { archivesName = archives_base_name }
 
