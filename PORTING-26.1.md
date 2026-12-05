@@ -47,6 +47,15 @@ Fabric's game test runner uses vanilla's GameTestServer: no world save, no EULA 
 
 A mutation check (motor at 0 RPM) makes both loader tests fail, so they do test the loader.
 
+### Dedicated test server (2026-12-05, `Documents/railways-test-server`, full pack incl. Steam 'n' Rails)
+
+Boots with no Power Loader errors. Andesite and brass loaders on 256 RPM creative motors keep their chunk loaded
+after `/forceload remove`; after a server restart both chunks are loaded and the loaders active again (tickets
+restored from `dimensions/<dim>/data/create_power_loader/forced_chunks.dat`); removing the motor or breaking the loader
+releases the chunk and empties the save data. Test pitfall: `/data merge … {ScrollValue:n}` on a placed creative motor
+does not change its running speed (no callback); use `setblock … {ScrollValue:n}`. Client checklist:
+`../port-testing/power-loader.md`, test area `/function pt:cpl` in `port-tests-claude`.
+
 ## Decisions
 
 - **Chunk tickets** (`content/ChunkTickets.java`): NeoForge's `TicketController` is replaced by a vanilla
