@@ -11,7 +11,7 @@ This file tracks the port's state so work can resume across sessions. Update it 
 
 | | |
 |---|---|
-| Upstream | `github.com/hlysine/create_power_loader` (`origin`). Not forked yet: the cloud session could not create forks. To publish, fork it on GitHub as `alec-scott/create_power_loader` and push `26.1-fabric` there. A backup of this branch is on `alec-scott/alec-scott`, branch `claude/create-power-loader-port-eb77tm` |
+| Upstream | `github.com/hlysine/create_power_loader` (`upstream`); fork `alec-scott/create_power_loader` (`origin`), branch `26.1-fabric` |
 | Base branch | `main` (NeoForge 1.21.1, Registrate, ~60 Java files, 1 mixin config with a plugin) |
 | Fabric reference | upstream's old 1.20.1 Fabric branch used Porting Lib's chunk manager; it was used only for idioms |
 | Create | Create Fly jar from `../Create-Fly/build/libs/create-fly-26.1.2-6.0.9-4.jar` (`create_fly_jar` in `gradle.properties`) |
@@ -84,7 +84,6 @@ A mutation check (motor at 0 RPM) makes both loader tests fail, so they do test 
 - [ ] Config sync to clients (only matters if server and client configs differ).
 - [ ] Flywheel actor visual for loaders on contraptions (performance only).
 - [ ] Re-port datagen if resources need regenerating.
-- [ ] Fork upstream on GitHub and push `26.1-fabric`.
 
 ## Client test checklist (for the user)
 
